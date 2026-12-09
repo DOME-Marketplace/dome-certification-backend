@@ -1,6 +1,7 @@
 package com.dekraspain.backend.template.modules.productOffering.application.controller;
 
 import com.dekraspain.backend.template.modules.productOffering.application.request.IssuanceRequest;
+import com.dekraspain.backend.template.modules.productOffering.application.request.CertificateOverride;
 import com.dekraspain.backend.template.modules.productOffering.application.request.LabelCredentialRequest;
 import com.dekraspain.backend.template.modules.productOffering.application.request.ProductOfferingRequest;
 import com.dekraspain.backend.template.modules.productOffering.application.response.VerifierTokenResponse;
@@ -13,6 +14,7 @@ import com.dekraspain.backend.template.modules.productOffering.domain.model.Requ
 import com.dekraspain.backend.template.modules.productOffering.domain.model.ProductOfferingStates;
 import com.dekraspain.backend.template.modules.productOffering.domain.model.ProductOfferingStatesDTO;
 import com.dekraspain.backend.template.modules.productOffering.domain.service.LabelCredentialService;
+import com.dekraspain.backend.template.modules.productOffering.domain.service.SelfAttestationReader;
 import com.dekraspain.backend.template.modules.productOffering.domain.service.ProductOfferingComplianceProfileCriteriaService;
 import com.dekraspain.backend.template.modules.productOffering.domain.service.ProductOfferingService;
 import com.dekraspain.backend.template.modules.productOffering.persistence.entity.ComplianceProfileEntity;
@@ -120,6 +122,8 @@ public class ProductOfferingController {
           .url(cp.getUrl())
           .hash(cp.getHash())
           .uploadedAt(cp.getUploadedAt())
+          .documentKind(cp.getDocumentKind())
+          .selfAttestation(SelfAttestationReader.fromStored(cp.getSelfAttestation()))
           .build()
       )
       .collect(Collectors.toList());
@@ -597,6 +601,16 @@ public class ProductOfferingController {
         .body("User not authenticated");
     }
 
+    if (request.getCertificateOverrides() != null) {
+      for (CertificateOverride o : request.getCertificateOverrides()) {
+        if (o == null || o.getCriterionCode() == null || o.getReason() == null || o.getReason().isBlank()) {
+          return ResponseEntity
+            .status(HttpStatus.BAD_REQUEST)
+            .body("Every certificate override needs a criterion code and a reason");
+        }
+      }
+    }
+
     try {
       LabelCredentialPayloadDTO labelCredentialPayload = labelCredentialService.generateLabelCredentialPayload(
         request.getPoId(),
@@ -728,6 +742,10 @@ public class ProductOfferingController {
           user
         );
       }
+      productService.recordCertificateOverrides(
+        request.getPoId(),
+        request.getCertificateOverrides()
+      );
 
       return ResponseEntity
         .status(issuerResponse.getStatusCode())

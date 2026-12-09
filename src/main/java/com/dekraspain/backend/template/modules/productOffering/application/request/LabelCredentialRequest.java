@@ -43,4 +43,7 @@ public class LabelCredentialRequest {
     @Schema(description = "Compliance label level: BL (Baseline), P (Professional), PP (Professional Plus). Defaults to BL if omitted.", example = "P")
     private String labelLevel;
 
+    @Schema(description = "Criteria whose certificate coverage the certifier did not accept, each with a reason. Optional.")
+    private List<CertificateOverride> certificateOverrides;
+
 }

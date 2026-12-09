@@ -17,4 +17,6 @@ public class CompilanceProfileDTO {
   private String url;
   private String hash;
   private Date uploadedAt;
+  private String documentKind;
+  private SelfAttestationSummary selfAttestation;
 }

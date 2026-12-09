@@ -1,5 +1,6 @@
 package com.dekraspain.backend.template.modules.productOffering.domain.service;
 
+import com.dekraspain.backend.template.modules.productOffering.application.request.CertificateOverride;
 import com.dekraspain.backend.template.modules.productOffering.application.request.ProductOfferingRequest;
 import com.dekraspain.backend.template.modules.productOffering.domain.model.CompilanceProfileDTO;
 import com.dekraspain.backend.template.modules.productOffering.domain.model.ComplianceDTO;
@@ -8,6 +9,7 @@ import com.dekraspain.backend.template.modules.productOffering.domain.model.Prod
 import com.dekraspain.backend.template.modules.productOffering.domain.model.ProductOfferingStates;
 import com.dekraspain.backend.template.modules.productOffering.domain.model.ProductOfferingStatesDTO;
 import com.dekraspain.backend.template.modules.productOffering.domain.model.RequestedComplianceLevel;
+import com.dekraspain.backend.template.modules.productOffering.domain.model.SelfAttestationSummary;
 import com.dekraspain.backend.template.modules.productOffering.persistence.entity.ComplianceProfileEntity;
 import com.dekraspain.backend.template.modules.productOffering.persistence.entity.ProductOfferingEntity;
 import com.dekraspain.backend.template.modules.productOffering.persistence.jpa.ComplianceProfileRepository;
@@ -15,6 +17,8 @@ import com.dekraspain.backend.template.modules.productOffering.persistence.jpa.P
 import com.dekraspain.backend.template.modules.user.domain.model.UserDTO;
 import com.dekraspain.backend.template.modules.user.persistence.entity.UserEntity;
 import com.dekraspain.backend.template.shared.email.service.EmailService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,6 +29,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -219,11 +224,77 @@ public class ProductOfferingService {
         .hash(fileHash)
         .uploadedAt(new Date())
         .build();
+      readSelfAttestation(productOffering, file, originalName, complianceProfile);
 
       complianceProfileRepository.save(complianceProfile);
       added++;
     }
     return new int[] { added, skipped };
+  }
+
+  // Keeps the certifier's record of certificate coverage not accepted at validation. Called after
+  // the label is issued, so a failed issuance leaves no record.
+  public void recordCertificateOverrides(Long productOfferingId, List<CertificateOverride> overrides) {
+    if (overrides == null || overrides.isEmpty()) {
+      return;
+    }
+    ProductOfferingEntity productOffering = getProductOfferingById(productOfferingId);
+    try {
+      productOffering.setCertificateOverrides(new ObjectMapper().writeValueAsString(overrides));
+    } catch (JsonProcessingException e) {
+      throw new IllegalStateException("Cannot serialise certificate overrides", e);
+    }
+    productOfferingRepository.save(productOffering);
+    for (CertificateOverride o : overrides) {
+      logger.info(
+        "Product offering {}: {} not accepted as covered by certificate '{}' (document {}): {}",
+        productOfferingId,
+        o.getCriterionCode(),
+        o.getCertificate(),
+        o.getComplianceProfileId(),
+        o.getReason()
+      );
+    }
+  }
+
+  // A self-attestation sent as JSON (the Marketplace form) is read on arrival, so the certifier gets
+  // per-criterion answers instead of classifying it by hand. Anything unreadable stays an ordinary
+  // document: the request is never rejected because of it.
+  private void readSelfAttestation(
+    ProductOfferingEntity productOffering,
+    MultipartFile file,
+    String originalName,
+    ComplianceProfileEntity complianceProfile
+  ) throws IOException {
+    if (!SelfAttestationReader.isCandidate(originalName, file.getContentType())) {
+      return;
+    }
+    Optional<SelfAttestationSummary> summary = SelfAttestationReader.read(
+      file.getBytes(),
+      productOffering.getId_PO()
+    );
+    if (summary.isEmpty()) {
+      logger.warn(
+        "Product offering {} ({}): JSON document '{}' is not a readable self-attestation; kept as a document",
+        productOffering.getId(),
+        productOffering.getId_PO(),
+        originalName
+      );
+      return;
+    }
+    SelfAttestationSummary sa = summary.get();
+    complianceProfile.setDocumentKind(SelfAttestationReader.DOCUMENT_KIND);
+    complianceProfile.setSelfAttestation(SelfAttestationReader.toStored(sa));
+    long yes = sa.getAnswers().values().stream().filter("yes"::equals).count();
+    logger.info(
+      "Product offering {} ({}): self-attestation JSON '{}' read, {} of {} answers yes, {} warning(s)",
+      productOffering.getId(),
+      productOffering.getId_PO(),
+      originalName,
+      yes,
+      sa.getAnswers().size(),
+      sa.getWarnings().size()
+    );
   }
 
   private String calculateFileHash(MultipartFile file) throws IOException {
@@ -330,6 +401,8 @@ public class ProductOfferingService {
           .url(cp.getUrl())
           .hash(cp.getHash())
           .uploadedAt(cp.getUploadedAt())
+          .documentKind(cp.getDocumentKind())
+          .selfAttestation(SelfAttestationReader.fromStored(cp.getSelfAttestation()))
           .build()
       )
       .collect(Collectors.toList());
@@ -481,6 +554,8 @@ public class ProductOfferingService {
                   .url(cp.getUrl())
                   .hash(cp.getHash())
                   .uploadedAt(cp.getUploadedAt())
+                  .documentKind(cp.getDocumentKind())
+                  .selfAttestation(SelfAttestationReader.fromStored(cp.getSelfAttestation()))
                   .build()
               )
               .collect(Collectors.toList())
@@ -610,6 +685,8 @@ public class ProductOfferingService {
                   .url(cp.getUrl())
                   .hash(cp.getHash())
                   .uploadedAt(cp.getUploadedAt())
+                  .documentKind(cp.getDocumentKind())
+                  .selfAttestation(SelfAttestationReader.fromStored(cp.getSelfAttestation()))
                   .build()
               )
               .collect(Collectors.toList())
@@ -674,6 +751,8 @@ public class ProductOfferingService {
           .id(complianceProfile.getId())
           .fileName(complianceProfile.getFileName())
           .uploadedAt(complianceProfile.getUploadedAt())
+          .documentKind(complianceProfile.getDocumentKind())
+          .selfAttestation(SelfAttestationReader.fromStored(complianceProfile.getSelfAttestation()))
           .build()
       )
       .collect(Collectors.toList());
