@@ -655,7 +655,8 @@ public class ProductOfferingController {
       }
 
       String accessToken = tokenBody.getAccess_token();
-      log.info("M2M Token: {}", accessToken);
+      // Never log the token itself: it lets anyone holding it call the issuer as the certification service.
+      log.info("M2M token obtained from the verifier");
 
       // 1. Enviar al issuer
       HttpHeaders headers = new HttpHeaders();
