@@ -64,6 +64,11 @@ public class ProductOfferingEntity {
   private ProductOfferingStates status;
 
   public Date request_date;
+
+  // Certificate coverage the certifier did not accept at validation, with reasons
+  // (CertificateOverride list, serialised). Null when there were none.
+  @Column(columnDefinition = "TEXT")
+  private String certificateOverrides;
   private Date issue_date;
   private Date expiration_date;
 
