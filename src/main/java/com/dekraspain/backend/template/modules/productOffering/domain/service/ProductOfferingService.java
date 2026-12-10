@@ -232,6 +232,16 @@ public class ProductOfferingService {
     return new int[] { added, skipped };
   }
 
+  // Keeps the label level that was issued, so the request shows what the provider got (the level
+  // the provider asked for is no longer used). Called after the issuer accepted the label.
+  public void recordIssuedLabelLevel(Long productOfferingId, String labelLevel) {
+    ProductOfferingEntity productOffering = getProductOfferingById(productOfferingId);
+    productOffering.setIssuedLabelLevel(
+      labelLevel == null || labelLevel.isBlank() ? "BL" : labelLevel
+    );
+    productOfferingRepository.save(productOffering);
+  }
+
   // Keeps the certifier's record of certificate coverage not accepted at validation. Called after
   // the label is issued, so a failed issuance leaves no record.
   public void recordCertificateOverrides(Long productOfferingId, List<CertificateOverride> overrides) {
@@ -464,6 +474,7 @@ public class ProductOfferingService {
       .requestedComplianceLevel(
         updatedProductOffering.getRequestedComplianceLevel()
       )
+      .issuedLabelLevel(updatedProductOffering.getIssuedLabelLevel())
       .build();
   }
 
@@ -542,6 +553,7 @@ public class ProductOfferingService {
           .requestedComplianceLevel(
             productOffering.getRequestedComplianceLevel()
           )
+          .issuedLabelLevel(productOffering.getIssuedLabelLevel())
           .complianceProfiles(
             productOffering
               .getComplianceProfiles()
@@ -633,6 +645,7 @@ public class ProductOfferingService {
           .requestedComplianceLevel(
             productOffering.getRequestedComplianceLevel()
           )
+          .issuedLabelLevel(productOffering.getIssuedLabelLevel())
           .issuer(
             productOffering.getIssuer() != null
               ? UserDTO

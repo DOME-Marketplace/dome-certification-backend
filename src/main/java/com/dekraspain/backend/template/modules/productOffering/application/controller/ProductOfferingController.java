@@ -219,6 +219,7 @@ public class ProductOfferingController {
       .complianceProfiles(complianceProfileDTOs)
       .compliances(compliances)
       .requestedComplianceLevel(productOffering.getRequestedComplianceLevel())
+      .issuedLabelLevel(productOffering.getIssuedLabelLevel())
       .build();
 
     return ResponseEntity.ok().body(productOfferingDTO);
@@ -747,6 +748,7 @@ public class ProductOfferingController {
         request.getPoId(),
         request.getCertificateOverrides()
       );
+      productService.recordIssuedLabelLevel(request.getPoId(), request.getLabelLevel());
 
       return ResponseEntity
         .status(issuerResponse.getStatusCode())

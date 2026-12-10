@@ -32,6 +32,7 @@ public class ProductOfferingDTO {
   public List<ComplianceDTO> compliances;
 
   public RequestedComplianceLevel requestedComplianceLevel;
+  public String issuedLabelLevel;
 
   @EnumValidator(enumClass = ProductOfferingStates.class)
   public ProductOfferingStates status;

@@ -69,6 +69,10 @@ public class ProductOfferingEntity {
   // (CertificateOverride list, serialised). Null when there were none.
   @Column(columnDefinition = "TEXT")
   private String certificateOverrides;
+
+  // Label level actually issued (BL, P or PP), stored once the issuer accepted the label. Null for
+  // requests validated before this was recorded, and for anything not issued from the tool.
+  private String issuedLabelLevel;
   private Date issue_date;
   private Date expiration_date;
 
