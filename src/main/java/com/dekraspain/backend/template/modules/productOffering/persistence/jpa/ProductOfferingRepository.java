@@ -18,8 +18,9 @@ import jakarta.transaction.Transactional;
 @Repository
 public interface ProductOfferingRepository
   extends JpaRepository<ProductOfferingEntity, Long> {
+  // Only validated requests carry a label that can expire.
   @Query(
-    "SELECT po.id FROM ProductOfferingEntity po WHERE po.isExpirationEmailSent = false  AND po.expiration_date <= CURRENT_DATE"
+    "SELECT po.id FROM ProductOfferingEntity po WHERE po.status = 'VALIDATED' AND po.isExpirationEmailSent = false AND po.expiration_date <= CURRENT_DATE"
   )
   List<Long> findExpiredProductOfferingIds();
 
@@ -28,19 +29,19 @@ public interface ProductOfferingRepository
   )
   List<ProductOfferingEntity> findByIdPoNewestFirst(@Param("idPo") String idPo);
 
+  // Validated labels that expire after today and no later than :limit. (It used to compare against two
+  // months ago, which matched every validated label the night after validation.)
   @Query(
-    "SELECT po.id FROM ProductOfferingEntity po WHERE po.status != 'EXPIRED' AND po.isExpirationWarningEmailSent = false AND po.expiration_date > :twoMonthsAgoDate"
+    "SELECT po.id FROM ProductOfferingEntity po WHERE po.status = 'VALIDATED' AND po.isExpirationWarningEmailSent = false AND po.expiration_date > CURRENT_DATE AND po.expiration_date <= :limit"
   )
-  List<Long> findProductOfferingIdsExpiringBefore(
-    @Param("twoMonthsAgoDate") Date twoMonthsAgoDate
-  );
+  List<Long> findProductOfferingIdsExpiringBefore(@Param("limit") Date limit);
 
   default List<Long> findProductOfferingIdsExpiringSoon() {
     Calendar calendar = Calendar.getInstance();
-    calendar.add(Calendar.MONTH, -2);
-    Date twoMonthsAgoDate = calendar.getTime();
+    calendar.add(Calendar.MONTH, 2);
+    Date twoMonthsFromNow = calendar.getTime();
 
-    return findProductOfferingIdsExpiringBefore(twoMonthsAgoDate);
+    return findProductOfferingIdsExpiringBefore(twoMonthsFromNow);
   }
 
   @Transactional

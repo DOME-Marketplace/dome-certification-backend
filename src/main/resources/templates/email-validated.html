@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -18,7 +18,7 @@
                             <table cellpadding="0" cellspacing="0" border="0">
                                 <tr>
                                     <td valign="middle" style="padding-right: 10px;">
-                                        <img src="https://dome-certification.dome-marketplace-sbx.org/assets/icon/DOME_Icon_White.png"
+                                        <img th:src="${baseUrl + '/assets/icon/DOME_Icon_White.png'}"
                                             width="40" height="36" alt="DOME Logo" style="display: block;" />
                                     </td>
                                     <td valign="middle"
@@ -39,10 +39,13 @@
                             <h1 style="color: #2d58a7; margin: 0 0 20px;">Compliance Validated</h1>
                             <h2 style="color: #000000; margin: 0 0 10px;">Congratulations!</h2>
                             <p style="color: #000000; line-height: 1.6; font-size: 16px; margin: 0 0 10px;">
-                                The certification of your product on the cloud services marketplace has been validated.
+                                The compliance validation of <strong th:text="${product}">your product</strong> is complete, and its DOME compliance label has been issued.
+                            </p>
+                            <p th:if="${expirationDate}" style="color: #000000; line-height: 1.6; font-size: 16px; margin: 0 0 10px;">
+                                The label is valid until <strong th:text="${expirationDate}">the expiry date</strong>.
                             </p>
                             <p style="color: #000000; line-height: 1.6; font-size: 16px; margin: 0 0 10px;">
-                                Your product is now ready to be offered on <a href="https://dome-marketplace.org"
+                                Your product is now ready to be offered on <a th:href="${marketplaceUrl}"
                                     style="color: #2d58a7; text-decoration: none;">DOME Marketplace</a>.
                             </p>
                             <p style="color: #000000; line-height: 1.6; font-size: 16px; margin: 0 0 20px;">
@@ -51,9 +54,9 @@
                             <table cellpadding="0" cellspacing="0" border="0" align="center">
                                 <tr>
                                     <td bgcolor="#3f51b5" style="padding: 10px 20px; border-radius: 4px;">
-                                        <a th:href="${baseUrl + '/dashboard'}" target="_blank"
+                                        <a th:href="${marketplaceUrl}" target="_blank"
                                             style="font-family: Arial, sans-serif; font-size: 16px; color: #ffffff; text-decoration: none; display: inline-block;">
-                                            View compliance certification
+                                            Go to DOME Marketplace
                                         </a>
                                     </td>
                                 </tr>

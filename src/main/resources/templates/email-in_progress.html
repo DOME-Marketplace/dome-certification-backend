@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -18,7 +18,7 @@
                             <table cellpadding="0" cellspacing="0" border="0">
                                 <tr>
                                     <td valign="middle" style="padding-right: 10px;">
-                                        <img src="https://dome-certification.dome-marketplace-sbx.org/assets/icon/DOME_Icon_White.png"
+                                        <img th:src="${baseUrl + '/assets/icon/DOME_Icon_White.png'}"
                                             width="40" height="36" alt="DOME Logo" style="display: block;" />
                                     </td>
                                     <td valign="middle"
@@ -38,18 +38,18 @@
                         <td align="center" style="padding: 20px; font-family: Arial, sans-serif;">
                             <h1 style="color: #2d58a7; margin: 0 0 20px;">Compliance In Progress</h1>
                             <p style="color: #000000; line-height: 1.6; font-size: 16px; margin: 0 0 10px;">
-                                Certification of your product on DOME marketplace is currently in progress.
+                                We have received the compliance validation request for <strong th:text="${product}">your product</strong>. We will review its self-attestation and documents, and send you the result by e-mail.
                             </p>
                             <p style="color: #000000; line-height: 1.6; font-size: 16px; margin: 0 0 20px;">
-                                Please wait for further updates.
+                                There is no need to request validation again in the meantime.
                             </p>
 
                             <table cellpadding="0" cellspacing="0" border="0" align="center">
                                 <tr>
                                     <td bgcolor="#3f51b5" style="padding: 10px 20px; border-radius: 4px;">
-                                        <a th:href="${baseUrl + '/dashboard'}" target="_blank"
+                                        <a th:href="${marketplaceUrl}" target="_blank"
                                             style="font-family: Arial, sans-serif; font-size: 16px; color: #ffffff; text-decoration: none; display: inline-block;">
-                                            View compliance status
+                                            Go to DOME Marketplace
                                         </a>
                                     </td>
                                 </tr>

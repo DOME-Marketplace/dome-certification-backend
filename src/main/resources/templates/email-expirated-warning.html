@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -17,7 +17,7 @@
                             <table cellpadding="0" cellspacing="0" border="0">
                                 <tr>
                                     <td valign="middle" style="padding-right: 10px;">
-                                        <img src="https://dome-certification.dome-marketplace-sbx.org/assets/icon/DOME_Icon_White.png"
+                                        <img th:src="${baseUrl + '/assets/icon/DOME_Icon_White.png'}"
                                             width="40" height="36" alt="DOME Logo" style="display: block;" />
                                     </td>
                                     <td valign="middle"
@@ -39,17 +39,17 @@
                             <h1 style="color: #8e8e8e; margin: 0 0 20px;">Compliance Expired</h1>
                             <h2 style="color: #000000; margin: 0 0 10px;">Attention!</h2>
                             <p style="color: #000000; line-height: 1.6; font-size: 16px; margin: 0 0 10px;">
-                                Your compliance certification has expired.
+                                The DOME compliance label of <strong th:text="${product}">your product</strong> expired on <strong th:text="${expirationDate}">the expiry date</strong>.
                             </p>
                             <p style="color: #000000; line-height: 1.6; font-size: 16px; margin: 0 0 20px;">
-                                Please take immediate action to renew your compliance certification.
+                                To renew it, upload an up-to-date self-attestation in the product's Compliance profile on DOME Marketplace and request validation.
                             </p>
                             <table cellpadding="0" cellspacing="0" border="0" align="center">
                                 <tr>
                                     <td bgcolor="#9e9e9e" style="padding: 10px 20px; border-radius: 4px;">
-                                        <a th:href="${baseUrl + '/dashboard'}" target="_blank"
+                                        <a th:href="${marketplaceUrl}" target="_blank"
                                             style="font-family: Arial, sans-serif; font-size: 16px; color: #ffffff; text-decoration: none; display: inline-block;">
-                                            Renew Compliance
+                                            Go to DOME Marketplace
                                         </a>
                                     </td>
                                 </tr>

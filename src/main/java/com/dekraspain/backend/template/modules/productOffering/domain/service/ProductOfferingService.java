@@ -697,31 +697,32 @@ public class ProductOfferingService {
     );
 
     for (Long id : expiredList) {
-      ProductOfferingStatesDTO productOfferingStatesDTO = ProductOfferingStatesDTO
-        .builder()
-        .status(ProductOfferingStates.EXPIRED)
-        .build();
-
-      ProductOfferingDTO productOffering = updateStatusProductOffering(
-        id,
-        productOfferingStatesDTO
-      );
+      // Set the status directly: updateStatusProductOffering needs a logged-in user, and this runs as a
+      // scheduled job, so it failed on the first expired request.
+      ProductOfferingEntity productOffering = getProductOfferingById(id);
+      productOffering.setStatus(ProductOfferingStates.EXPIRED);
+      productOfferingRepository.save(productOffering);
       //Send email
-      String email = productOffering.email_organization;
+      String email = productOffering.getEmail_organization();
       String subject =
-        "Compliance of " +
+        "The compliance label of " +
         productOffering.getService_name() +
         " " +
         productOffering.getService_version() +
-        " is " +
-        productOffering.getStatus();
+        " has expired";
 
       try {
         logger.info("Sending expiration warning email to {}", email);
         emailService.sendEmailWithTemplateNoContext(
           email,
           subject,
-          "email-expirated-warning"
+          "email-expirated-warning",
+          EmailService.productVariables(
+            productOffering.getService_name(),
+            productOffering.getService_version(),
+            productOffering.getExpiration_date(),
+            null
+          )
         );
         productOfferingRepository.updateIsExpirationEmailSent(id);
         logger.info(
@@ -752,19 +753,24 @@ public class ProductOfferingService {
       ProductOfferingEntity productOffering = getProductOfferingById(id);
       String email = productOffering.getEmail_organization();
       String subject =
-        "Compliance of " +
+        "The compliance label of " +
         productOffering.getService_name() +
         " " +
         productOffering.getService_version() +
-        " is near to expiration. It will expires on  " +
-        productOffering.getExpiration_date();
+        " expires soon";
 
       try {
         logger.info("Sending expiration warning email to {}", email);
         emailService.sendEmailWithTemplateNoContext(
           email,
           subject,
-          "email-2month-warning"
+          "email-2month-warning",
+          EmailService.productVariables(
+            productOffering.getService_name(),
+            productOffering.getService_version(),
+            productOffering.getExpiration_date(),
+            null
+          )
         );
         productOfferingRepository.updateIsExpirationWarningEmailSent(id);
         logger.info(
