@@ -264,7 +264,8 @@ public class ProductOfferingController {
         emailService.sendEmailWithTemplateNoContext(
           email,
           subject,
-          "email-in_progress"
+          "email-in_progress",
+          EmailService.productVariables(serviceName, serviceVersion, null, null)
         );
       } catch (Exception e) {
         // Log the error but don't propagate it
@@ -381,7 +382,8 @@ public class ProductOfferingController {
         emailService.sendEmailWithTemplateNoContext(
           emailOrganization,
           emailSubject,
-          "email-in_progress"
+          "email-in_progress",
+          EmailService.productVariables(serviceName, serviceVersion, null, null)
         );
       } catch (Exception e) {
         // Log the error but don't propagate it
@@ -445,7 +447,13 @@ public class ProductOfferingController {
         emailService.sendEmailWithTemplateNoContext(
           email,
           subject,
-          "email-validated"
+          "email-validated",
+          EmailService.productVariables(
+            productOffering.getService_name(),
+            productOffering.getService_version(),
+            productOffering.getExpiration_date(),
+            productOffering.getComments()
+          )
         );
       } catch (Exception e) {
         // Log the error but don't propagate it
@@ -459,7 +467,13 @@ public class ProductOfferingController {
         emailService.sendEmailWithTemplateNoContext(
           email,
           subject,
-          "email-rejected"
+          "email-rejected",
+          EmailService.productVariables(
+            productOffering.getService_name(),
+            productOffering.getService_version(),
+            productOffering.getExpiration_date(),
+            productOffering.getComments()
+          )
         );
       } catch (Exception e) {
         // Log the error but don't propagate it
@@ -499,7 +513,13 @@ public class ProductOfferingController {
           emailService.sendEmailWithTemplateNoContext(
             email,
             subject,
-            "email-rejected"
+            "email-rejected",
+            EmailService.productVariables(
+              productOffering.getService_name(),
+              productOffering.getService_version(),
+              productOffering.getExpiration_date(),
+              productOffering.getComments()
+            )
           );
         }
         if (
@@ -508,7 +528,13 @@ public class ProductOfferingController {
           emailService.sendEmailWithTemplateNoContext(
             email,
             subject,
-            "email-validated"
+            "email-validated",
+            EmailService.productVariables(
+              productOffering.getService_name(),
+              productOffering.getService_version(),
+              productOffering.getExpiration_date(),
+              productOffering.getComments()
+            )
           );
         }
         log.info("Email sent to: {}", email);

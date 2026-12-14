@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -19,7 +19,7 @@
                             <table cellpadding="0" cellspacing="0" border="0">
                                 <tr>
                                     <td valign="middle" style="padding-right: 10px;">
-                                        <img src="https://dome-certification.dome-marketplace-sbx.org/assets/icon/DOME_Icon_White.png"
+                                        <img th:src="${baseUrl + '/assets/icon/DOME_Icon_White.png'}"
                                             width="40" height="36" alt="DOME Logo" style="display: block;" />
                                     </td>
                                     <td valign="middle"
@@ -42,18 +42,20 @@
                             <h1 style="color: #d32f2f; margin: 0 0 20px;">Compliance Rejected</h1>
                             <h2 style="color: #000000; margin: 0 0 10px;">We regret to inform you...</h2>
                             <p style="color: #000000; line-height: 1.6; font-size: 16px; margin: 0 0 10px;">
-                                Unfortunately, the certification of your product on the cloud services marketplace has
-                                been rejected.
+                                Unfortunately, the compliance validation of <strong th:text="${product}">your product</strong> could not be completed.
+                            </p>
+                            <p th:if="${comments}" style="color: #000000; line-height: 1.6; font-size: 16px; margin: 0 0 10px;">
+                                Reason: <span th:text="${comments}">reason</span>
                             </p>
                             <p style="color: #000000; line-height: 1.6; font-size: 16px; margin: 0 0 20px;">
-                                Please review the feedback and make necessary adjustments.
+                                Please update the documents in the product's Compliance profile on DOME Marketplace and request validation again.
                             </p>
                             <table cellpadding="0" cellspacing="0" border="0" align="center">
                                 <tr>
                                     <td bgcolor="#f44336" style="padding: 10px 20px; border-radius: 4px;">
-                                        <a th:href="${baseUrl + '/dashboard'}" target="_blank"
+                                        <a th:href="${marketplaceUrl}" target="_blank"
                                             style="font-family: Arial, sans-serif; font-size: 16px; color: #ffffff; text-decoration: none; display: inline-block;">
-                                            View compliance certification
+                                            Go to DOME Marketplace
                                         </a>
                                     </td>
                                 </tr>
